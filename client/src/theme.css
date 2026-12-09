@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+/* safe-area: utilitário pb-safe definido abaixo, sem plugin externo */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Bricolage Grotesque", "Public Sans", system-ui, sans-serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f4f8f5;
+  --surface: #ffffff;
+  --surface-2: #e9f2ec;
+  --text: #12332b;
+  --dim: #5c7268;
+  --border: #d7e4da;
+  --accent: #0b5d4e;
+  --on-accent: #ffffff;
+  --coral: #e8502f;
+  --coral-soft: #fdeee9;
+  --amber: #d98a06;
+  --amber-soft: #fdf3e0;
+  --danger: #b3261e;
+  --danger-soft: #fbeae9;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1f19;
+    --surface: #163028;
+    --surface-2: #1d3d31;
+    --text: #eef7f1;
+    --dim: #9db8ab;
+    --border: #2a4a3d;
+    --accent: #35c39e;
+    --on-accent: #06231b;
+    --coral: #ff8a6b;
+    --coral-soft: #3d231b;
+    --amber: #f5b93f;
+    --amber-soft: #3a2f14;
+    --danger: #ff9d94;
+    --danger-soft: #3d1d1a;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
