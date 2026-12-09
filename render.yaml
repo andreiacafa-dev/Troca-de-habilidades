@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: troca-de-habilidades
+    env: node
+    plan: free
+    # Repositório: escolha o repo troca-de-habilidades no painel do Render
+    # (o nome de usuário do GitHub da Andreia vai aqui na conexão, não neste arquivo).
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
