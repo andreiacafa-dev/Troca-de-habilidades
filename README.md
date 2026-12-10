@@ -67,16 +67,20 @@ configure `DATABASE_URL` (Neon) e `JWT_SECRET`. O plano free dorme após
 
 ## Novidades
 
-- **Avaliação do app:** no Perfil, em "Avalie o app", qualquer pessoa
-  logada dá de 1 a 5 estrelas e deixa um comentário (uma avaliação por
-  conta — enviar de novo atualiza a anterior). A média e a lista ficam
-  visíveis para quem está logado, só com o nome, nunca o e-mail. Não
-  confundir com as avaliações de pessoa para pessoa, que só aparecem
-  depois de uma troca concluída.
+- **Avaliação do app:** no topo do Explorar, no cartão "Gostou do app?
+  Avalie!" (5 estrelas clicáveis direto ali, com confirmação na tela),
+  e na seção completa no Perfil, em "Avalie o app" (estrelas, comentário,
+  média e lista). Qualquer pessoa logada dá de 1 a 5 estrelas (uma
+  avaliação por conta — enviar de novo atualiza a anterior). A média e a
+  lista ficam visíveis para quem está logado, só com o nome, nunca o
+  e-mail. Não confundir com as avaliações de pessoa para pessoa, que só
+  aparecem depois de uma troca concluída.
 - **"Apoie o app" compacto:** Destaque (R$ 9,90/mês), e-books (R$ 9,90
   cada) e doação (qualquer valor) estão numa única seção com abas — só
   um item aparece por vez e o QR Code / Pix Copia e Cola só aparece
-  depois de tocar no item. Preços, chave Pix e troca gratuita não mudaram.
+  depois de tocar no item. A chave Pix não é mais exibida na tela: o
+  QR Code e o Pix Copia e Cola já vão direto para a conta da Andreia.
+  Preços e troca gratuita não mudaram.
 - **Explorar mais interativo e fácil:** busca grande com botão de limpar,
   atalhos de categoria ("Toque numa categoria para ver só ela"), filtros
   grandes (Estado, Cidade, categoria, oferece/precisa, Salvos), botão
