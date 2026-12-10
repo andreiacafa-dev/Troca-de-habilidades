@@ -32,12 +32,13 @@ storage (ex.: Cloudflare R2) para não pesar o banco.
 ## Estrutura
 
 - `client/` — React 19 + Vite + Tailwind 4 (Explorar, Publicar, Trocas,
-  Segurança, Perfil, e-books, Destaque, doação, botão de Emergência).
+  Segurança, Perfil, e-books, Destaque, doação, botão de Emergência,
+  avaliação do app, anúncios salvos).
 - `server/src/` — Express: `index.ts` (rotas + arquivos estáticos),
-  `handlers.ts` (as 18 ações), `schema.ts` (Drizzle pg-core), `db.ts`
+  `handlers.ts` (as 20 ações), `schema.ts` (Drizzle pg-core), `db.ts`
   (conexão + migração), `auth.ts` (bcrypt + JWT), `seed.ts` (exemplos).
 - `migrations/001_init.sql` — tabelas: accounts, profiles, listings,
-  proposals, messages, reviews, reports, blocks.
+  proposals, messages, reviews, reports, blocks, app_feedback.
 - `scripts/migrate.mjs` — aplica a migração manualmente.
 
 ## Variáveis de ambiente
@@ -63,6 +64,24 @@ Resumo: conecte o repo no Render como Web Service (Node, plano Free),
 `npm install && npm run build` como build, `npm start` como start, e
 configure `DATABASE_URL` (Neon) e `JWT_SECRET`. O plano free dorme após
 15 min sem uso e demora ~1 min para acordar no primeiro acesso.
+
+## Novidades
+
+- **Avaliação do app:** no Perfil, em "Avalie o app", qualquer pessoa
+  logada dá de 1 a 5 estrelas e deixa um comentário (uma avaliação por
+  conta — enviar de novo atualiza a anterior). A média e a lista ficam
+  visíveis para quem está logado, só com o nome, nunca o e-mail. Não
+  confundir com as avaliações de pessoa para pessoa, que só aparecem
+  depois de uma troca concluída.
+- **"Apoie o app" compacto:** Destaque (R$ 9,90/mês), e-books (R$ 9,90
+  cada) e doação (qualquer valor) estão numa única seção com abas — só
+  um item aparece por vez e o QR Code / Pix Copia e Cola só aparece
+  depois de tocar no item. Preços, chave Pix e troca gratuita não mudaram.
+- **Explorar mais interativo e fácil:** busca grande com botão de limpar,
+  atalhos de categoria ("Toque numa categoria para ver só ela"), filtros
+  grandes (Estado, Cidade, categoria, oferece/precisa, Salvos), botão
+  "Salvar" em cada anúncio (só neste aparelho, sem mudar o banco),
+  confirmação na tela ao enviar uma proposta e botões com resposta ao toque.
 
 ## Limitações conhecidas da v1
 

@@ -43,9 +43,17 @@ arquivo com senha — o `.gitignore` já protege `.env` e `node_modules/`.
 3. Crie uma conta (e-mail + senha, nome, cidade, UF, bairro).
 4. Confira: aparecem os perfis de exemplo; crie um anúncio; abra a
    aba Segurança e veja o botão de Emergência (190/192/193/180/100);
-   veja os e-books e o Destaque (R$ 9,90, por Pix).
+   no Perfil, veja "Avalie o app" (estrelas e comentário) e a seção
+   "Apoie o app" (abas Destaque, E-books e Doação — o QR Code só aparece
+   depois de tocar no item); no Explorar, teste a busca, os atalhos de
+   categoria e o botão "Salvar" de um anúncio.
 5. Se aparecer "Banco de dados indisponível", confira a `DATABASE_URL`
    no Render e se o projeto do Neon existe.
+
+> **Banco já criado:** a tabela nova `app_feedback` é criada sozinha
+> na próxima subida do servidor (`CREATE TABLE IF NOT EXISTS` em
+> `migrations/001_init.sql`) — não é preciso apagar nada nem rodar
+> migração manual. Basta fazer o deploy do código novo.
 
 ## 4. Depois de publicar
 
