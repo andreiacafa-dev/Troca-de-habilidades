@@ -1609,16 +1609,11 @@ function PixPayment() {
           value={PIX_PAYLOAD}
           ariaLabel="Copiar código Pix Copia e Cola do Destaque"
         />
-        <CopyField
-          label="Chave Pix (aleatória)"
-          value={PIX_KEY}
-          ariaLabel="Copiar chave Pix do Destaque"
-        />
       </div>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
         <li>Abra o app do seu banco e escolha pagar com Pix.</li>
         <li>
-          Escaneie o QR Code acima, cole o Pix Copia e Cola ou digite a chave Pix — o valor de{" "}
+          Escaneie o QR Code acima ou cole o Pix Copia e Cola — o valor de{" "}
           <strong>R$ 9,90</strong> já vai preenchido.
         </li>
         <li>Confira os dados e confirme o pagamento.</li>
@@ -1654,16 +1649,11 @@ function DonationPayment() {
           value={DONATION_PIX_PAYLOAD}
           ariaLabel="Copiar código Pix Copia e Cola da doação"
         />
-        <CopyField
-          label="Chave Pix (aleatória)"
-          value={PIX_KEY}
-          ariaLabel="Copiar chave Pix da doação"
-        />
       </div>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
         <li>Abra o app do seu banco e escolha pagar com Pix.</li>
         <li>
-          Escaneie o QR Code acima, cole o Pix Copia e Cola ou digite a chave Pix.
+          Escaneie o QR Code acima ou cole o Pix Copia e Cola.
         </li>
         <li>
           <strong>Digite o valor que você quiser doar</strong> — o código não traz valor
@@ -1811,16 +1801,11 @@ function EbookPayment({ title }: { title: string }) {
           value={PIX_PAYLOAD}
           ariaLabel={`Copiar código Pix Copia e Cola do e-book ${title}`}
         />
-        <CopyField
-          label="Chave Pix (aleatória)"
-          value={PIX_KEY}
-          ariaLabel={`Copiar chave Pix do e-book ${title}`}
-        />
       </div>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
         <li>Abra o app do seu banco e escolha pagar com Pix.</li>
         <li>
-          Escaneie o QR Code acima, cole o Pix Copia e Cola ou digite a chave Pix — o valor de{" "}
+          Escaneie o QR Code acima ou cole o Pix Copia e Cola — o valor de{" "}
           <strong>R$ 9,90</strong> já vai preenchido.
         </li>
         <li>Confira os dados e confirme o pagamento.</li>
@@ -1973,8 +1958,8 @@ function DestaqueInfo({ me }: { me?: Profile } = {}) {
         só paga quem quiser aparecer primeiro nas buscas e ter o selo de Destaque. Quem não
         quiser destaque continua usando tudo grátis, do mesmo jeito. O Destaque já está{" "}
         <strong className="text-[var(--text)]">ativo</strong> e o pagamento é{" "}
-        <strong className="text-[var(--text)]">por Pix</strong> — QR Code, Pix Copia e Cola e
-        chave no cartão de Destaque.
+        <strong className="text-[var(--text)]">por Pix</strong> — QR Code e Pix Copia e Cola
+        no cartão de Destaque.
       </p>
     </section>
   );
@@ -2039,15 +2024,15 @@ function DestaqueCard({ me }: { me: Profile }) {
           {interested ? (
             <>
               <strong>Sua solicitação de Destaque está registrada.</strong> Para ativar, pague
-              R$ 9,90 por Pix usando o QR Code, o Pix Copia e Cola ou a chave logo abaixo, e
+              R$ 9,90 por Pix usando o QR Code ou o Pix Copia e Cola logo abaixo, e
               envie o comprovante — a ativação vale por 1 mês a partir da confirmação do
               pagamento.
             </>
           ) : (
             <>
               <strong>O Destaque já está ativo.</strong> Toque no botão abaixo para registrar
-              sua solicitação e pague R$ 9,90 por Pix usando o QR Code, o Pix Copia e Cola ou
-              a chave logo abaixo — depois é só enviar o comprovante para confirmar a ativação.
+              sua solicitação e pague R$ 9,90 por Pix usando o QR Code ou o Pix Copia e Cola
+              logo abaixo — depois é só enviar o comprovante para confirmar a ativação.
             </>
           )}
         </p>
@@ -2113,9 +2098,10 @@ function DestaqueCard({ me }: { me: Profile }) {
 // Apoie o app: Destaque, e-books e doação reunidos numa única seção
 // compacta, com abas. Só um item aparece por vez e o QR Code / Pix
 // Copia e Cola de cada um só aparece depois de tocar no item — nada de
-// mostrar todos os pagamentos ao mesmo tempo. Preços, chave Pix e a
+// mostrar todos os pagamentos ao mesmo tempo. Preços e a
 // troca gratuita não mudam: Destaque R$ 9,90/mês, e-books R$ 9,90 cada,
-// doação de qualquer valor, tudo opcional.
+// doação de qualquer valor, tudo opcional. A chave Pix não é exibida na
+// tela — o QR Code e o Pix Copia e Cola já vão direto para a conta.
 type ApoieTab = "destaque" | "ebooks" | "doacao";
 
 const APOIE_TABS: Array<{ key: ApoieTab; label: string; price: string }> = [
@@ -2224,7 +2210,7 @@ function AppFeedbackSection() {
   const count = feedbackQuery.data?.count ?? 0;
 
   return (
-    <section aria-label="Avalie o app">
+    <section id="avalie-o-app" aria-label="Avalie o app">
       <h2 className="font-display text-xl font-bold">Avalie o app</h2>
       <p className="mt-0.5 text-sm text-[var(--dim)]">
         Conte o que você achou do Troca de Habilidades — sua opinião ajuda a melhorar o app
@@ -2329,18 +2315,139 @@ function AppFeedbackSection() {
   );
 }
 
+// Atalho da avaliação do app no Explorar: as mesmas 5 estrelas clicáveis
+// da seção completa do Perfil, direto no topo do Explorar — sem precisar
+// procurar no Perfil. Avaliar aqui envia a nota na hora (com confirmação
+// na tela); o comentário pode ser escrito na seção completa do Perfil.
+// A lista e a média ficam na seção completa; aqui aparece só a média.
+function AppFeedbackQuick({ goProfile }: { goProfile: () => void }) {
+  const queryClient = useQueryClient();
+  const [stars, setStars] = useState(0);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const feedbackQuery = useQuery({
+    queryKey: ["appFeedback"],
+    queryFn: () => api.getAppFeedback({}),
+  });
+  const myFeedback = feedbackQuery.data?.myFeedback ?? null;
+
+  useEffect(() => {
+    if (myFeedback) setStars(myFeedback.stars);
+  }, [myFeedback?.id]);
+
+  const send = useMutation({
+    mutationFn: async () =>
+      await api.createAppFeedback({ stars, comment: myFeedback?.comment ?? "" }),
+    onSuccess: () => {
+      setError("");
+      setSent(true);
+      queryClient.invalidateQueries({ queryKey: ["appFeedback"] });
+    },
+    onError: (e) =>
+      setError(e instanceof Error ? e.message : "Não foi possível enviar sua avaliação."),
+  });
+
+  const average = feedbackQuery.data?.average ?? 0;
+  const count = feedbackQuery.data?.count ?? 0;
+
+  return (
+    <section
+      aria-label="Avalie o app"
+      className="rounded-3xl bg-[var(--surface)] p-4 shadow-sm ring-1 ring-[var(--amber)]"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="flex items-center gap-2 font-display text-lg font-bold">
+          <Star size={20} aria-hidden className="fill-[var(--amber)] text-[var(--amber)]" />
+          Gostou do app? Avalie!
+        </p>
+        {count > 0 ? (
+          <span className="flex items-center gap-1.5 text-sm">
+            <Stars value={average} size={16} />
+            <strong>{average.toFixed(1)}</strong>
+            <span className="text-[var(--dim)]">
+              ({count} {count === 1 ? "avaliação" : "avaliações"})
+            </span>
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+        Toque numa estrela para dar sua nota de 1 a 5 — é rapidinho e ajuda a melhorar o app.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Nota do app, de 1 a 5 estrelas">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={stars === n}
+            aria-label={`${n} ${n === 1 ? "estrela" : "estrelas"}`}
+            onClick={() => {
+              setStars(n);
+              setSent(false);
+              setError("");
+            }}
+            className="p-1 transition active:scale-90"
+          >
+            <Star
+              size={32}
+              className={
+                n <= stars
+                  ? "fill-[var(--amber)] text-[var(--amber)]"
+                  : "text-[var(--border)]"
+              }
+            />
+          </button>
+        ))}
+        <button
+          type="button"
+          className={`${primaryBtn} ml-2`}
+          disabled={send.isPending || stars === 0}
+          onClick={() => {
+            setError("");
+            if (stars === 0) {
+              setError("Toque numa estrela para dar sua nota, de 1 a 5.");
+              return;
+            }
+            send.mutate();
+          }}
+        >
+          {myFeedback ? "Atualizar avaliação" : "Enviar avaliação"}
+        </button>
+      </div>
+      {error ? (
+        <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">{error}</p>
+      ) : null}
+      {sent ? (
+        <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
+          <Check size={16} aria-hidden /> Avaliação enviada! Obrigado por ajudar o app.
+        </p>
+      ) : null}
+      <button
+        type="button"
+        className="mt-2 text-sm font-bold text-[var(--accent)] underline"
+        onClick={goProfile}
+      >
+        Ver todas as avaliações e escrever um comentário no Perfil
+      </button>
+    </section>
+  );
+}
+
 function ExploreView({
   data,
   onOpenProfile,
   onPropose,
   goPublish,
   goSafety,
+  goProfile,
 }: {
   data: Bootstrap;
   onOpenProfile: (p: Profile) => void;
   onPropose: (listing: Listing) => void;
   goPublish: () => void;
   goSafety: () => void;
+  goProfile: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todas");
@@ -2588,6 +2695,8 @@ function ExploreView({
           )}
         </div>
       </div>
+
+      <AppFeedbackQuick goProfile={goProfile} />
 
       <button
         type="button"
@@ -2922,8 +3031,8 @@ function PublishView({ data, onPublished }: { data: Bootstrap; onPublished: () =
               <span className="mt-1 block text-[var(--dim)]">
                 Opcional: com Destaque, este anúncio aparece primeiro nas buscas e ganha o selo
                 de Destaque. Sem Destaque, publicar continua grátis do mesmo jeito. Marcar aqui
-                registra sua solicitação — para ativar, pague R$ 9,90 por Pix (QR Code, Pix Copia
-                e Cola e chave no cartão de Destaque, no Explorar e no Perfil) e envie o
+                registra sua solicitação — para ativar, pague R$ 9,90 por Pix (QR Code e Pix Copia
+                e Cola no cartão de Destaque, no Explorar e no Perfil) e envie o
                 comprovante.
               </span>
             </span>
@@ -3729,7 +3838,7 @@ function ProfileView({
                       </>
                     ) : (
                       <>
-                        <span className="text-xs text-[var(--dim)]">Apareça primeiro nas buscas com o selo de Destaque. Pagamento por Pix de R$ 9,90/mês — QR Code, Pix Copia e Cola e chave no cartão de Destaque desta aba. Opcional — sem ele, o anúncio continua grátis.</span>
+                        <span className="text-xs text-[var(--dim)]">Apareça primeiro nas buscas com o selo de Destaque. Pagamento por Pix de R$ 9,90/mês — QR Code e Pix Copia e Cola no cartão de Destaque desta aba. Opcional — sem ele, o anúncio continua grátis.</span>
                         <button
                           type="button"
                           className={`${ghostBtn} ml-auto`}
@@ -3978,6 +4087,14 @@ export function App() {
                 onPropose={openPropose}
                 goPublish={() => setTab("publicar")}
                 goSafety={() => setTab("seguranca")}
+                goProfile={() => {
+                  setTab("perfil");
+                  window.setTimeout(() => {
+                    document
+                      .getElementById("avalie-o-app")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 100);
+                }}
               />
             ) : null}
             {tab === "publicar" ? (
