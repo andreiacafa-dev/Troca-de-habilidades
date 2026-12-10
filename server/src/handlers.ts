@@ -365,4 +365,56 @@ export const ACTIONS: Record<string, { schema: z.ZodType<any>; handler: Handler 
     schema: empty,
     handler: async (db, meId) => ({ seeded: await seedDemo(db, meId) }),
   },
+  // Avaliação do app em si (diferente de createReview, que avalia uma
+  // pessoa após uma troca). Uma por conta: enviar de novo atualiza a
+  // avaliação existente, sem criar outra linha.
+  createAppFeedback: {
+    schema: z.object({
+      stars: z.number().int().min(1, "Escolha de 1 a 5 estrelas.").max(5, "Escolha de 1 a 5 estrelas."),
+      comment: z.string().trim().max(400, "O comentário pode ter no máximo 400 caracteres."),
+    }),
+    handler: async (db, meId, args) => {
+      const me = await getMe(db, meId);
+      const existing = await db.select().from(schema.appFeedback).where(eq(schema.appFeedback.profileId, me.id)).limit(1);
+      if (existing[0]) {
+        await db.update(schema.appFeedback).set({
+          stars: args.stars, comment: args.comment, createdAt: new Date(),
+        }).where(eq(schema.appFeedback.id, existing[0].id));
+        return { ok: true as const, updated: true };
+      }
+      await db.insert(schema.appFeedback).values({
+        profileId: me.id, stars: args.stars, comment: args.comment,
+      });
+      return { ok: true as const, updated: false };
+    },
+  },
+  // Lista pública das avaliações do app, mais recentes primeiro, com o
+  // nome do avaliador — nunca o e-mail. Inclui a média e a avaliação
+  // de quem está logado (para preencher o formulário de edição).
+  getAppFeedback: {
+    schema: empty,
+    handler: async (db, meId) => {
+      const rows = await db.select().from(schema.appFeedback).orderBy(desc(schema.appFeedback.createdAt));
+      const profileRows = await db.select().from(schema.profiles);
+      const names = new Map(profileRows.map((p) => [p.id, p.name]));
+      const feedback = rows.map((r) => ({
+        id: r.id,
+        profileId: r.profileId,
+        name: names.get(r.profileId) ?? "Alguém da comunidade",
+        stars: r.stars,
+        comment: r.comment,
+        createdAt: r.createdAt.toISOString(),
+      }));
+      const count = feedback.length;
+      const average = count
+        ? Math.round((feedback.reduce((s, f) => s + f.stars, 0) / count) * 10) / 10
+        : 0;
+      return {
+        feedback,
+        average,
+        count,
+        myFeedback: feedback.find((f) => f.profileId === meId) ?? null,
+      };
+    },
+  },
 };

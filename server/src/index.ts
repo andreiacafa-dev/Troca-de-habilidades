@@ -1,7 +1,7 @@
 // Servidor standalone do Troca de Habilidades (Node + Express + Postgres).
 // - POST /api/auth/signup  {email, password, name, city, state, neighborhood}
 // - POST /api/auth/login   {email, password}  -> {token, profile}
-// - POST /api/actions      {action, args}     (Bearer JWT, 18 ações)
+// - POST /api/actions      {action, args}     (Bearer JWT, 20 ações)
 // - GET  /api/health       {ok, db}
 // - demais rotas: app React (client/dist)
 import path from "node:path";

@@ -1,7 +1,7 @@
 // Esquema Postgres (Drizzle pg-core) — tradução 1:1 do esquema SQLite
 // original, mais a tabela `accounts` (login) e a coluna `photo_data`
 // (foto guardada como data URL, sem depender de blob store externo).
-import { boolean, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
@@ -97,3 +97,18 @@ export const blocks = pgTable("blocks", {
   blockedProfileId: integer("blocked_profile_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Avaliação do app em si (não é avaliação de pessoa — essa é `reviews`).
+// Uma avaliação por perfil: profile_id é único e um novo envio atualiza
+// a avaliação existente. Só o nome do avaliador é exposto (nunca o e-mail).
+export const appFeedback = pgTable(
+  "app_feedback",
+  {
+    id: serial("id").primaryKey(),
+    profileId: integer("profile_id").notNull(),
+    stars: integer("stars").notNull(), // 1 a 5
+    comment: text("comment").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("app_feedback_profile_unique").on(t.profileId)],
+);
