@@ -32,6 +32,7 @@ export const FIELDS = {
   },
   sendMessage: { body: f(1000) },
   createReview: { comment: f(400) },
+  createAppFeedback: { comment: f(400) },
   createListing: { title: f(80), description: f(500) },
   updateMyProfile: {
     name: f(60), neighborhood: f(60), city: f(60), bio: f(400), trustedContactName: f(60),

@@ -8,6 +8,7 @@ ArrowLeftRight,
 BadgeCheck,
 Ban,
 Bell,
+Bookmark,
 BookOpen,
 Camera,
 Car,
@@ -309,9 +310,9 @@ const inputCls =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] placeholder:text-[var(--dim)] focus:outline-2 focus:outline-[var(--accent)]";
 const labelCls = "mb-1.5 block text-sm font-semibold";
 const primaryBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 font-semibold text-[var(--on-accent)] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 font-semibold text-[var(--on-accent)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50";
 const ghostBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--surface-2)] px-4 py-2.5 font-semibold text-[var(--text)] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--surface-2)] px-4 py-2.5 font-semibold text-[var(--text)] transition active:scale-[0.98] disabled:opacity-50";
 
 /** Números oficiais de emergência no Brasil — tocar abre o discador do celular. */
 const EMERGENCY_CONTACTS = [
@@ -469,12 +470,16 @@ function ListingCard({
   listing,
   profile,
   highlight,
+  saved,
+  onToggleSave,
   onOpenProfile,
   onPropose,
 }: {
   listing: Listing;
   profile: Profile;
   highlight: boolean;
+  saved: boolean;
+  onToggleSave: () => void;
   onOpenProfile: (p: Profile) => void;
   onPropose: (listing: Listing) => void;
 }) {
@@ -545,6 +550,23 @@ function ListingCard({
         </button>
         <button type="button" className={ghostBtn} onClick={() => onOpenProfile(profile)}>
           Ver perfil
+        </button>
+        <button
+          type="button"
+          aria-label={saved ? "Remover dos salvos" : "Salvar anúncio para ver depois"}
+          aria-pressed={saved}
+          onClick={onToggleSave}
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 transition active:scale-95 ${
+            saved
+              ? "bg-[var(--amber-soft)] text-[var(--amber)] ring-1 ring-[var(--amber)]"
+              : "bg-[var(--surface-2)] text-[var(--text)]"
+          }`}
+        >
+          <Bookmark
+            size={19}
+            aria-hidden
+            className={saved ? "fill-[var(--amber)]" : ""}
+          />
         </button>
       </div>
     </article>
@@ -1961,6 +1983,7 @@ function DestaqueInfo({ me }: { me?: Profile } = {}) {
 function DestaqueCard({ me }: { me: Profile }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState("");
+  const [showPix, setShowPix] = useState(false);
   const toggle = useMutation({
     mutationFn: async (interested: boolean) =>
       await api.setMyDestaqueInterest({ interested }),
@@ -2057,13 +2080,251 @@ function DestaqueCard({ me }: { me: Profile }) {
           </button>
         )}
       </div>
-      <div className="mt-4">
-        <PixPayment />
-      </div>
+      {showPix ? (
+        <div className="mt-4">
+          <PixPayment />
+          <button
+            type="button"
+            className={`${ghostBtn} mt-3`}
+            onClick={() => setShowPix(false)}
+            aria-label="Esconder o QR Code Pix do Destaque"
+          >
+            Fechar pagamento
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`${primaryBtn} mt-4`}
+          onClick={() => setShowPix(true)}
+          aria-label="Ver QR Code e Pix Copia e Cola para pagar o Destaque de R$ 9,90 por mês"
+        >
+          <Sparkles size={17} aria-hidden /> Ver QR Code e pagar por Pix — R$ 9,90
+        </button>
+      )}
       <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">
         O app também se mantém com os anúncios marcados como “Publicidade” que aparecem no
         Explorar e na Segurança — quem paga é o anunciante, por clique, nunca quem só quer trocar.
       </p>
+    </section>
+  );
+}
+
+// Apoie o app: Destaque, e-books e doação reunidos numa única seção
+// compacta, com abas. Só um item aparece por vez e o QR Code / Pix
+// Copia e Cola de cada um só aparece depois de tocar no item — nada de
+// mostrar todos os pagamentos ao mesmo tempo. Preços, chave Pix e a
+// troca gratuita não mudam: Destaque R$ 9,90/mês, e-books R$ 9,90 cada,
+// doação de qualquer valor, tudo opcional.
+type ApoieTab = "destaque" | "ebooks" | "doacao";
+
+const APOIE_TABS: Array<{ key: ApoieTab; label: string; price: string }> = [
+  { key: "destaque", label: "Destaque", price: "R$ 9,90/mês" },
+  { key: "ebooks", label: "E-books", price: "R$ 9,90 cada" },
+  { key: "doacao", label: "Doação", price: "qualquer valor" },
+];
+
+function ApoieAppSection({
+  me,
+  tab,
+  onTabChange,
+}: {
+  me: Profile;
+  tab?: ApoieTab;
+  onTabChange?: (t: ApoieTab) => void;
+}) {
+  const [internalTab, setInternalTab] = useState<ApoieTab>("destaque");
+  const activeTab = tab ?? internalTab;
+  const setActiveTab = onTabChange ?? setInternalTab;
+  return (
+    <section
+      id="apoie-app"
+      aria-label="Apoie o app"
+      className="scroll-mt-4 rounded-3xl bg-[var(--surface)] p-4 shadow-sm ring-1 ring-[var(--border)] sm:p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="flex items-center gap-2 font-display text-lg font-bold">
+          <HeartHandshake size={20} aria-hidden className="text-[var(--coral)]" /> Apoie o app
+        </p>
+        <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-bold text-[var(--on-accent)]">
+          Trocar é sempre grátis
+        </span>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+        Trocar, publicar e conversar <strong className="text-[var(--text)]">não custam nada, nunca</strong>.
+        Quem quiser ajudar o app a continuar no ar pode apoiar de um jeito só por vez — toque
+        numa opção abaixo para ver os detalhes.
+      </p>
+      <div className="mt-3 flex gap-2" role="tablist" aria-label="Formas de apoiar o app">
+        {APOIE_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === t.key}
+            onClick={() => setActiveTab(t.key)}
+            className={`min-h-12 flex-1 rounded-2xl px-2 py-2 text-center transition active:scale-[0.98] ${
+              activeTab === t.key
+                ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                : "bg-[var(--surface-2)] text-[var(--text)] ring-1 ring-[var(--border)]"
+            }`}
+          >
+            <span className="block text-sm font-bold">{t.label}</span>
+            <span className="block text-[11px] font-semibold opacity-80">{t.price}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4">
+        {activeTab === "destaque" ? <DestaqueCard me={me} /> : null}
+        {activeTab === "ebooks" ? <EbooksSection /> : null}
+        {activeTab === "doacao" ? <ApoieCard /> : null}
+      </div>
+    </section>
+  );
+}
+
+// Avaliação do app em si (diferente das avaliações de pessoa para pessoa,
+// que aparecem depois de uma troca concluída). Uma por conta: enviar de
+// novo atualiza a avaliação. A média e a lista ficam visíveis para quem
+// está logado; só o nome aparece, nunca o e-mail.
+function AppFeedbackSection() {
+  const queryClient = useQueryClient();
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const feedbackQuery = useQuery({
+    queryKey: ["appFeedback"],
+    queryFn: () => api.getAppFeedback({}),
+  });
+  const myFeedback = feedbackQuery.data?.myFeedback ?? null;
+
+  useEffect(() => {
+    if (myFeedback) {
+      setStars(myFeedback.stars);
+      setComment(myFeedback.comment);
+    }
+  }, [myFeedback?.id]);
+
+  const send = useMutation({
+    mutationFn: async () =>
+      await api.createAppFeedback({ stars, comment: comment.trim() }),
+    onSuccess: () => {
+      setError("");
+      setSent(true);
+      queryClient.invalidateQueries({ queryKey: ["appFeedback"] });
+    },
+    onError: (e) =>
+      setError(e instanceof Error ? e.message : "Não foi possível enviar sua avaliação."),
+  });
+
+  const list = feedbackQuery.data?.feedback ?? [];
+  const average = feedbackQuery.data?.average ?? 0;
+  const count = feedbackQuery.data?.count ?? 0;
+
+  return (
+    <section aria-label="Avalie o app">
+      <h2 className="font-display text-xl font-bold">Avalie o app</h2>
+      <p className="mt-0.5 text-sm text-[var(--dim)]">
+        Conte o que você achou do Troca de Habilidades — sua opinião ajuda a melhorar o app
+        para todo mundo.
+      </p>
+      {count > 0 ? (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <Stars value={average} size={18} />
+          <strong>{average.toFixed(1)}</strong>
+          <span className="text-[var(--dim)]">
+            ({count} {count === 1 ? "avaliação" : "avaliações"} do app)
+          </span>
+        </p>
+      ) : (
+        <p className="mt-3 text-sm text-[var(--dim)]">
+          Ainda não há avaliações do app — seja a primeira pessoa a avaliar!
+        </p>
+      )}
+      <div className="mt-3 rounded-2xl bg-[var(--surface)] p-4 ring-1 ring-[var(--border)]">
+        <p className="text-sm font-bold">
+          {myFeedback ? "Sua avaliação do app" : "O que você achou do app?"}
+        </p>
+        <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Nota do app, de 1 a 5 estrelas">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={stars === n}
+              aria-label={`${n} ${n === 1 ? "estrela" : "estrelas"}`}
+              onClick={() => {
+                setStars(n);
+                setSent(false);
+              }}
+              className="p-1 transition active:scale-90"
+            >
+              <Star
+                size={32}
+                className={
+                  n <= stars
+                    ? "fill-[var(--amber)] text-[var(--amber)]"
+                    : "text-[var(--border)]"
+                }
+              />
+            </button>
+          ))}
+        </div>
+        <label className={labelCls} htmlFor="app-feedback-comment">
+          Comentário (opcional)
+        </label>
+        <textarea
+          id="app-feedback-comment"
+          className={inputCls}
+          rows={2}
+          {...FIELDS.createAppFeedback.comment}
+          value={comment}
+          onChange={(e) => {
+            setComment(e.target.value);
+            setSent(false);
+          }}
+          placeholder="O que você gostou? O que pode melhorar?"
+        />
+        {error ? (
+          <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        ) : null}
+        {sent ? (
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
+            <Check size={16} aria-hidden /> Avaliação enviada! Obrigado por ajudar o app.
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className={`${primaryBtn} mt-3`}
+          disabled={send.isPending || stars === 0}
+          onClick={() => {
+            setError("");
+            if (stars === 0) {
+              setError("Toque numa estrela para dar sua nota, de 1 a 5.");
+              return;
+            }
+            send.mutate();
+          }}
+        >
+          {myFeedback ? "Atualizar minha avaliação" : "Enviar avaliação"}
+        </button>
+      </div>
+      <div className="mt-3 space-y-2">
+        {list.map((f) => (
+          <div key={f.id} className="rounded-2xl bg-[var(--surface)] p-3.5 ring-1 ring-[var(--border)]">
+            <div className="flex items-center justify-between gap-2">
+              <Stars value={f.stars} />
+              <span className="text-xs text-[var(--dim)]">{formatWhen(f.createdAt)}</span>
+            </div>
+            {f.comment ? <p className="mt-1 text-sm">{f.comment}</p> : null}
+            <p className="mt-1 text-xs text-[var(--dim)]">de {f.name}</p>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -2083,12 +2344,49 @@ function ExploreView({
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todas");
-  const [typeFilter, setTypeFilter] = useState<"todos" | "oferece" | "precisa">("todos");
+  const [typeFilter, setTypeFilter] = useState<"todos" | "oferece" | "precisa" | "salvos">("todos");
   const [stateFilter, setStateFilter] = useState<string>("Todos");
   const [cityFilter, setCityFilter] = useState<string>("Todas");
+  const [apoieTab, setApoieTab] = useState<ApoieTab>("destaque");
+  // Anúncios salvos: só neste aparelho e nesta conta, sem mudar o banco.
+  const [savedIds, setSavedIds] = useState<number[]>(() => {
+    try {
+      const raw = localStorage.getItem("troca_salvos");
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is number => typeof x === "number") : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggleSave = (id: number) => {
+    setSavedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("troca_salvos", JSON.stringify(next));
+      } catch {
+        /* armazenamento indisponível — o botão continua funcionando na tela */
+      }
+      return next;
+    });
+  };
 
-  const scrollToEbooks = () => {
-    document.getElementById("ebooks")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToApoie = () => {
+    document.getElementById("apoie-app")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const scrollToListings = () => {
+    document.getElementById("lista-anuncios")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const pickCategory = (c: string) => {
+    setCategory(c);
+    setTypeFilter("todos");
+    scrollToListings();
+  };
+  const clearFilters = () => {
+    setQuery("");
+    setCategory("Todas");
+    setTypeFilter("todos");
+    setStateFilter("Todos");
+    setCityFilter("Todas");
   };
 
   const profileById = useMemo(
@@ -2125,7 +2423,8 @@ function ExploreView({
   const visible = data.listings.filter((l) => {
     if (l.profileId === data.me.id || l.status !== "ativo") return false;
     if (blocked.has(l.profileId)) return false;
-    if (typeFilter !== "todos" && l.type !== typeFilter) return false;
+    if (typeFilter === "salvos" && !savedIds.includes(l.id)) return false;
+    if (typeFilter !== "todos" && typeFilter !== "salvos" && l.type !== typeFilter) return false;
     if (category !== "Todas" && l.category !== category) return false;
     const owner = profileById.get(l.profileId);
     if (stateFilter !== "Todos" && owner?.state !== stateFilter) return false;
@@ -2160,23 +2459,36 @@ function ExploreView({
             <strong className="text-[var(--text)]">sem pagar nada pela troca</strong>. Perto de
             você, para encontrar pessoalmente — ou à distância, quando o serviço permitir.
           </p>
-          <div className="relative mt-4">
+          <label className={labelCls} htmlFor="explore-search">
+            Buscar no app
+          </label>
+          <div className="relative mt-1">
             <Search
-              size={18}
+              size={20}
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--dim)]"
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--dim)]"
             />
-            <label className="sr-only" htmlFor="explore-search">
-              Buscar habilidade, serviço, bairro, cidade ou estado
-            </label>
             <input
               id="explore-search"
-              className={`${inputCls} pl-10`}
+              className={`${inputCls} py-3 pr-11 pl-11 text-base`}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar: manicure, carona, bolo, cidade, estado…"
+              placeholder="Digite o que você procura: manicure, carona, bolo…"
             />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Limpar busca"
+                className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--dim)] transition active:scale-90"
+              >
+                <X size={16} aria-hidden />
+              </button>
+            ) : null}
           </div>
+          <p className="mt-1 text-xs text-[var(--dim)]">
+            A busca funciona na hora: digite e os anúncios filtram sozinhos.
+          </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls} htmlFor="explore-state">
@@ -2218,6 +2530,35 @@ function ExploreView({
               </select>
             </div>
           </div>
+          <div className="mt-4">
+            <p className="text-sm font-bold">Toque numa categoria para ver só ela:</p>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Atalhos rápidos por categoria">
+              {["Beleza", "Casa e reparos", "Transporte e caronas", "Comida e doces", "Aulas e reforço", "Saúde e cuidados", "Tecnologia", "Pets"].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={category === c}
+                  onClick={() => pickCategory(c)}
+                  className={`min-h-12 rounded-2xl px-3 py-2.5 text-sm font-bold transition active:scale-[0.97] ${
+                    category === c
+                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      : "bg-[var(--surface-2)] text-[var(--text)] ring-1 ring-[var(--border)]"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            {category !== "Todas" ? (
+              <button
+                type="button"
+                className="mt-2 font-bold text-[var(--accent)] underline"
+                onClick={() => pickCategory("Todas")}
+              >
+                Ver todas as categorias
+              </button>
+            ) : null}
+          </div>
           {stateFilter !== "Todos" || cityFilter !== "Todas" ? (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--dim)]">
               <span>
@@ -2250,9 +2591,12 @@ function ExploreView({
 
       <button
         type="button"
-        onClick={scrollToEbooks}
+        onClick={() => {
+          setApoieTab("ebooks");
+          scrollToApoie();
+        }}
         aria-label="Ver os e-books à venda — R$ 9,90 cada"
-        className="flex w-full items-center gap-3 rounded-2xl bg-[var(--amber-soft)] p-3.5 text-left ring-1 ring-[var(--amber)]"
+        className="flex w-full items-center gap-3 rounded-2xl bg-[var(--amber-soft)] p-3.5 text-left ring-1 ring-[var(--amber)] transition active:scale-[0.99]"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--amber)] text-[var(--on-accent)]">
           <BookOpen size={19} aria-hidden />
@@ -2293,12 +2637,14 @@ function ExploreView({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
+      <p className="mt-2 text-sm font-bold">Filtrar — toque e muda na hora:</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
         {(
           [
             ["todos", "Tudo"],
             ["oferece", "Quem oferece"],
             ["precisa", "Quem precisa"],
+            ["salvos", `Salvos (${savedIds.length})`],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -2306,7 +2652,7 @@ function ExploreView({
             type="button"
             aria-pressed={typeFilter === value}
             onClick={() => setTypeFilter(value)}
-            className={`rounded-full px-3.5 py-2 text-sm font-semibold ${
+            className={`min-h-11 rounded-full px-4 py-2.5 text-base font-semibold transition active:scale-[0.97] ${
               typeFilter === value
                 ? "bg-[var(--accent)] text-[var(--on-accent)]"
                 : "bg-[var(--surface)] ring-1 ring-[var(--border)]"
@@ -2316,14 +2662,14 @@ function ExploreView({
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
         {["Todas", ...CATEGORIES].map((c) => (
           <button
             key={c}
             type="button"
             aria-pressed={category === c}
             onClick={() => setCategory(c)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+            className={`min-h-11 rounded-full px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.97] ${
               category === c
                 ? "bg-[var(--text)] text-[var(--bg)]"
                 : "bg-[var(--surface-2)] text-[var(--text)]"
@@ -2353,6 +2699,8 @@ function ExploreView({
                   listing={l}
                   profile={owner}
                   highlight
+                  saved={savedIds.includes(l.id)}
+                  onToggleSave={() => toggleSave(l.id)}
                   onOpenProfile={onOpenProfile}
                   onPropose={onPropose}
                 />
@@ -2362,7 +2710,7 @@ function ExploreView({
         </section>
       ) : null}
 
-      <section aria-label="Anúncios da comunidade">
+      <section id="lista-anuncios" aria-label="Anúncios da comunidade" className="scroll-mt-4">
         <h2 className="font-display text-xl font-bold">
           {combos.length > 0
             ? "Mais anúncios no Brasil"
@@ -2389,6 +2737,8 @@ function ExploreView({
                 listing={l}
                 profile={owner}
                 highlight={false}
+                saved={savedIds.includes(l.id)}
+                onToggleSave={() => toggleSave(l.id)}
                 onOpenProfile={onOpenProfile}
                 onPropose={onPropose}
               />
@@ -2407,12 +2757,7 @@ function ExploreView({
               <button
                 type="button"
                 className={ghostBtn}
-                onClick={() => {
-                  setStateFilter("Todos");
-                  setCityFilter("Todas");
-                  setCategory("Todas");
-                  setQuery("");
-                }}
+                onClick={clearFilters}
               >
                 Ver o Brasil inteiro
               </button>
@@ -2424,9 +2769,7 @@ function ExploreView({
         ) : null}
       </section>
 
-      <EbooksSection />
-      <DestaqueInfo me={data.me} />
-      <ApoieCard />
+      <ApoieAppSection me={data.me} tab={apoieTab} onTabChange={setApoieTab} />
       <AdSlot slotId="explorar" />
     </div>
   );
@@ -2942,8 +3285,7 @@ function SafetyView({ data }: { data: Bootstrap }) {
         )}
       </section>
 
-      <DestaqueInfo me={data.me} />
-      <ApoieCard />
+      <ApoieAppSection me={data.me} />
       <AdSlot slotId="seguranca" />
     </div>
   );
@@ -3300,8 +3642,7 @@ function ProfileView({
         </form>
       </div>
 
-      <DestaqueInfo me={me} />
-      <ApoieCard />
+      <ApoieAppSection me={me} />
 
       <section aria-label="Meus anúncios">
         <h2 className="font-display text-xl font-bold">Meus anúncios</h2>
@@ -3473,6 +3814,8 @@ function ProfileView({
           )}
         </div>
       </section>
+
+      <AppFeedbackSection />
 
       <section aria-label="Conta">
         <button
@@ -3702,7 +4045,7 @@ export function App() {
                 setTab(t.key);
                 if (t.key !== "trocas") setOpenProposalId(null);
               }}
-              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold ${
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition active:scale-95 ${
                 tab === t.key ? "text-[var(--accent)]" : "text-[var(--dim)]"
               }`}
             >
@@ -3759,6 +4102,7 @@ export function App() {
           onClose={() => setProposeTarget(null)}
           onDone={() => {
             setProposeTarget(null);
+            setNotice("Proposta enviada! A pessoa vai ver sua proposta na aba Trocas e pode responder por lá.");
             setTab("trocas");
           }}
         />

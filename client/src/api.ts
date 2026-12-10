@@ -1,6 +1,6 @@
 // Cliente RPC da versão pública: POST /api/actions {action, args}
 // com o token JWT (localStorage) no cabeçalho Authorization.
-// As 18 ações e os tipos de resposta são os mesmos da versão do Muse.
+// As 20 ações e os tipos de resposta são os mesmos da versão do Muse.
 const TOKEN_KEY = "troca_token";
 
 export function getToken(): string | null {
@@ -51,6 +51,10 @@ export interface Proposal {
 export interface ChatMessage { id: number; proposalId: number; senderProfileId: number; body: string; createdAt: string; }
 export interface Review { id: number; proposalId: number; reviewerProfileId: number; targetProfileId: number; stars: number; comment: string; createdAt: string; }
 export interface Report { id: number; reporterProfileId: number; targetProfileId: number; proposalId: number | null; reason: string; details: string; status: "recebida" | "em_analise" | "resolvida"; moderatorNote: string; createdAt: string; }
+// Avaliação do app em si (não é avaliação de pessoa — essa é Review).
+// Só o nome do avaliador é exposto, nunca o e-mail.
+export interface AppFeedback { id: number; profileId: number; name: string; stars: number; comment: string; createdAt: string; }
+export interface AppFeedbackList { feedback: AppFeedback[]; average: number; count: number; myFeedback: AppFeedback | null; }
 
 export interface Bootstrap {
   me: Profile; profiles: Profile[]; listings: Listing[]; proposals: Proposal[];
@@ -76,6 +80,8 @@ type ActionMap = {
   blockProfile: { args: { profileId: number }; res: { ok: true } };
   unblockProfile: { args: { profileId: number }; res: { ok: true } };
   seedDemo: { args: Record<string, never>; res: { seeded: boolean } };
+  createAppFeedback: { args: { stars: number; comment: string }; res: { ok: true; updated: boolean } };
+  getAppFeedback: { args: Record<string, never>; res: AppFeedbackList };
 };
 
 export type Api = {
