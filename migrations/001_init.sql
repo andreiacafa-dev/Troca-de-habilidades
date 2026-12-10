@@ -90,6 +90,20 @@ CREATE TABLE IF NOT EXISTS blocks (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Avaliação do app em si (não confundir com `reviews`, que são
+-- avaliações de pessoa para pessoa após uma troca concluída).
+-- Uma avaliação por perfil: profile_id é UNIQUE e o envio repetido
+-- atualiza a avaliação existente em vez de criar outra linha.
+CREATE TABLE IF NOT EXISTS app_feedback (
+  id SERIAL PRIMARY KEY,
+  profile_id INTEGER NOT NULL UNIQUE,
+  stars INTEGER NOT NULL,
+  comment TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_feedback_created ON app_feedback (created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_listings_profile ON listings (profile_id);
 CREATE INDEX IF NOT EXISTS idx_proposals_from ON proposals (from_profile_id);
 CREATE INDEX IF NOT EXISTS idx_proposals_to ON proposals (to_profile_id);
