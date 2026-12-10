@@ -111,6 +111,26 @@ try {
   const review2 = await act(tokenB, "createReview", { proposalId: propId, stars: 5, comment: "De novo" });
   check("segunda avaliação bloqueada", review2.status === 400, String(review2.status));
 
+  // Avaliação do app (não é avaliação de pessoa)
+  const fbNoAuth = await act(undefined, "getAppFeedback");
+  check("getAppFeedback sem token -> 401", fbNoAuth.status === 401, String(fbNoAuth.status));
+  const fbEmpty = await act(tokenA, "getAppFeedback");
+  check("getAppFeedback vazio (média 0, total 0)", fbEmpty.status === 200 && fbEmpty.data.count === 0 && fbEmpty.data.average === 0, JSON.stringify(fbEmpty.data));
+  const fbBad = await act(tokenA, "createAppFeedback", { stars: 6, comment: "x" });
+  check("createAppFeedback nota 6 -> 400", fbBad.status === 400, String(fbBad.status));
+  const fbA = await act(tokenA, "createAppFeedback", { stars: 5, comment: "App fácil de usar!" });
+  check("createAppFeedback A (cria)", fbA.status === 200 && fbA.data.updated === false, JSON.stringify(fbA.data));
+  const fbB = await act(tokenB, "createAppFeedback", { stars: 4, comment: "Gostei, podia ter busca melhor." });
+  check("createAppFeedback B (cria)", fbB.status === 200 && fbB.data.updated === false, JSON.stringify(fbB.data));
+  const fbList = await act(tokenA, "getAppFeedback");
+  check("getAppFeedback lista 2, média 4.5, sem e-mail", fbList.status === 200 && fbList.data.count === 2 && fbList.data.average === 4.5 && !JSON.stringify(fbList.data).includes("teste.local"), JSON.stringify(fbList.data));
+  check("getAppFeedback traz minha avaliação", fbList.data?.myFeedback?.stars === 5 && fbList.data?.myFeedback?.comment === "App fácil de usar!");
+  const fbUpd = await act(tokenA, "createAppFeedback", { stars: 4, comment: "Melhorou depois da atualização." });
+  check("createAppFeedback A de novo atualiza (não duplica)", fbUpd.status === 200 && fbUpd.data.updated === true, JSON.stringify(fbUpd.data));
+  const fbList2 = await act(tokenA, "getAppFeedback");
+  check("após atualizar continua 2 avaliações, média 4", fbList2.data?.count === 2 && fbList2.data?.average === 4, JSON.stringify(fbList2.data));
+  check("minha avaliação atualizada", fbList2.data?.myFeedback?.stars === 4 && fbList2.data?.myFeedback?.comment === "Melhorou depois da atualização.");
+
   const report = await act(tokenB, "createReport", { targetProfileId: juliana.id, proposalId: null, reason: "Outro motivo", details: "teste" });
   check("createReport", report.status === 200, JSON.stringify(report.data));
 
